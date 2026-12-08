@@ -13,7 +13,7 @@ that drops down towards the middle of the screen with:
 | Bar | clock and date in a pill (bigger middle section) |
 | Open | **on hover** (Caelestia-like); a click also works |
 | Calendar | today + month view (Plasma's own MonthView) |
-| Quick toggles | caffeine, do not disturb, top/bottom layout, buttons left/right |
+| Quick toggles | caffeine, do not disturb, **tiling**, top/bottom layout, buttons left/right – since 2026-12-08 evening **one row of round icon buttons** like COSMIC's applets, with Gladsheim's own icons (empty cup when caffeine is off, full cup with steam when on); name + state in a line below on hover |
 | Theme | **a text field with the theme's name and an arrow left and right** that walks through all themes in a circle (his wish – instead of colour dots); plus Dark / Light |
 | Reminder | **small** to begin with: "in N min: text" → notification. No dates, not kept over a reboot (could come later) |
 | Media | player controls (any MPRIS player) – "go for it" |
@@ -28,7 +28,8 @@ Buttons call the existing commands, so all of it also works in a terminal.
 | `main.qml` | time (shared), hover open/close logic, `exec`, `q()` (shell quoting) |
 | `Clock.qml` | the pill in the bar |
 | `Card.qml` | the card: 3 columns – time+calendar · toggles+theme+reminder · media+meters |
-| `Tile.qml`, `ToggleButton.qml` | look of the blocks and toggle buttons |
+| `Tile.qml` | look of the blocks |
+| `RoundToggle.qml`, `Glyph.qml` | round icon toggle; Glyph draws Gladsheim's own line icons (24×24 SVG paths, QtQuick.Shapes) in theme colours – add new icons there |
 | `Block.qml` | Loader for blocks with extra Plasma modules – a missing module shows "… not available" instead of breaking the widget |
 | `Exec.qml` | runs commands via Plasma5Support's `executable` engine; puts `~/.local/bin` first in PATH (dev installs) |
 | `TogglesBlock.qml`, `DndToggle.qml` | toggles; DND uses `org.kde.notificationmanager` Settings like the tray does |
@@ -39,6 +40,12 @@ Buttons call the existing commands, so all of it also works in a terminal.
 Hover logic: entering the pill opens after 180 ms; leaving pill AND card
 closes after 450 ms; never while the reminder text field has focus. A click
 within 0.8 s of a hover-open does not close it again.
+
+Tiling: `gladsheim-tiling` switches the KWin script **Kröhnkite** on/off
+(kwinrc `[Plugins] krohnkiteEnabled` + `/Scripting` `start` / `unloadScript`,
+like System Settings does). Global for all workspaces (COSMIC does it per
+workspace – Kröhnkite can't). Kröhnkite itself is built into the image by the
+Gladsheim repo (pinned commit); without it the toggle shows "not installed".
 
 Commands added for it: `gladsheim-caffeine` (user service holding
 `kde-inhibit --power --screenSaver`, fallback `systemd-inhibit`) and
@@ -87,11 +94,19 @@ once the image contains the same version. Then pin the commit in
   "bottom". Now the widget starts the switch as its own user service
   (`systemd-run --user`), and `gladsheim-layout` saves the choice before the
   restart.
-- Seen in the VM: Breeze has no `caffeine-cup-*` icons (fallback shows);
-  temperature reads 0 °C in a VM.
+- Seen in the VM: Breeze has no `caffeine-cup-*` icons; temperature reads 0 °C
+  in a VM.
+- 2026-12-08 evening (Markus): toggles smaller, as round icons with own
+  icons; tiling toggle added (Kröhnkite – "let's try"). Not yet tested.
+- Decided for now: **no Google Calendar** ("not at the moment"). Options
+  noted: (A) Akonadi + Google account + PIM events plugin – full sync but
+  heavy, with freeze reports; (B) Google's secret iCal address fetched every
+  15 min – light, read-only. B was the suggestion for the mini edition.
+- Dock not appearing over a maximized window in the VM: wait for the test on
+  the TUXEDO (VM pointer may not hit the edge) before changing `dodgewindows`.
 
 ## Ideas for later
 
-Reminders with date/time kept over reboots; holidays in the calendar
+Google Calendar (see Status); reminders with date/time kept over reboots; holidays in the calendar
 (EventPluginsManager plugin); weather; network/battery meters; a colour swatch
 next to the theme name; config dialog (24 h clock, week numbers).

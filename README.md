@@ -15,13 +15,14 @@ installs a pinned commit of this repo.
 | `gladsheim-layout bottom` | classic KDE panel at the bottom |
 | `gladsheim-buttons right\|left` | window buttons right (Windows) or left (Mac) |
 | `gladsheim-caffeine on\|off\|toggle\|status` | keep the screen on (no dimming, lock or sleep) |
+| `gladsheim-tiling on\|off\|toggle\|status` | automatic tiling (Kröhnkite) on or off, for all workspaces |
 | `gladsheim-remind 25 "text"` | notification in 25 minutes (`list`, `cancel <id\|all>`) |
 
 ## Gladsheim Center
 
 The clock in the middle of the top bar is the **Gladsheim Center** widget.
-Hover it and a wide card drops down: calendar, quick toggles (caffeine, do
-not disturb, top/bottom layout, buttons left/right), a theme rotator
+Hover it and a wide card drops down: calendar, quick toggles as round icons
+(caffeine, do not disturb, tiling, top/bottom layout, buttons left/right), a theme rotator
 (◀ name ▶, dark/light), a small reminder, media controls and CPU / memory /
 temperature. Details: [docs/center-widget.md](docs/center-widget.md).
 

@@ -1,6 +1,7 @@
 #!/usr/bin/bash
 # gladsheim-first-look – runs once per user at the first Plasma login
-# (autostart): default theme, the "top" layout, 4 workspaces.
+# (autostart): default theme, the "top" layout, 4 workspaces, the
+# Yggdrasil logo as user picture.
 # Also for users who came via `bootc switch` from another system.
 # Run again by hand with: rm ~/.local/state/gladsheim/first-look.done
 set -uo pipefail
@@ -21,6 +22,13 @@ sleep 3
 kwriteconfig6 --file kwinrc --group Desktops --key Number 4
 kwriteconfig6 --file kwinrc --group Desktops --key Rows 1
 busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1 || true
+
+# The Yggdrasil logo as the user picture (lock screen, user menus) – only if
+# the user has none yet
+AVATAR=/usr/share/gladsheim/branding/gladsheim-avatar.png
+if [[ -f ${AVATAR} && ! -e ${HOME}/.face.icon && ! -e /var/lib/AccountsService/icons/${USER} ]]; then
+    cp "${AVATAR}" "${HOME}/.face.icon" && echo "user picture: Yggdrasil logo"
+fi
 
 ok=1
 gladsheim-theme set || ok=0
