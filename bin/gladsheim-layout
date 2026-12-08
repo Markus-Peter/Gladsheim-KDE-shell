@@ -76,9 +76,12 @@ case ${1:-} in
         if [[ -f ${CFG}/plasma-org.kde.plasma.desktop-appletsrc ]]; then
             cp "${CFG}/plasma-org.kde.plasma.desktop-appletsrc" "${STATE}/panels-$(date +%Y%m%d-%H%M%S).appletsrc"
         fi
-        run_script "${LAYOUTS}/$1.js"
+        # Remember the choice BEFORE Plasma restarts: when the Gladsheim Center
+        # widget runs this command, the restart can end it too (VM, 2026-12-08:
+        # the switch back to "top" failed because "bottom" was never saved).
         echo "$1" > "${STATE}/layout"
         echo "Layout: $1"
+        run_script "${LAYOUTS}/$1.js"
         ;;
     status)
         cat "${STATE}/layout" 2>/dev/null || echo "not set by gladsheim-layout yet"

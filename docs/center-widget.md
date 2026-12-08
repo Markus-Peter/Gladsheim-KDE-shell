@@ -79,8 +79,16 @@ once the image contains the same version. Then pin the commit in
 
 ## Status
 
-- 2026-12-08: first version written, not yet tested in Plasma. Next: Markus
-  tries it in the VM with `dev-install.sh`, then fix what the journal shows.
+- 2026-12-08: first version written and tried in the VM: "works close to
+  perfect" – all blocks load, hover open/close works, in both layouts.
+- Fixed after the test: top → bottom worked, but back to top didn't. The
+  layout switch restarts Plasma, which also ended `gladsheim-layout` (started
+  from inside Plasma) before it saved "bottom", so the widget kept offering
+  "bottom". Now the widget starts the switch as its own user service
+  (`systemd-run --user`), and `gladsheim-layout` saves the choice before the
+  restart.
+- Seen in the VM: Breeze has no `caffeine-cup-*` icons (fallback shows);
+  temperature reads 0 °C in a VM.
 
 ## Ideas for later
 

@@ -76,9 +76,13 @@ GridLayout {
         subText: "Click to switch"
         busy: toggles.switching
         onClicked: {
-            // The panel restarts, so this card closes; the new layout has the widget again
+            // The panel restarts, so this card closes; the new layout has the widget
+            // again. The switch runs as its own user service (systemd-run): run
+            // from here, it would sit inside Plasma and end with Plasma's restart.
             toggles.switching = true;
-            app.exec.run("gladsheim-layout " + (toggles.layout === "top" ? "bottom" : "top"),
+            const target = toggles.layout === "top" ? "bottom" : "top";
+            app.exec.run('systemd-run --user --quiet --collect --unit=gladsheim-layout-switch-$(date +%s) '
+                         + '"$(command -v gladsheim-layout)" ' + target,
                          () => toggles.switching = false);
         }
     }
