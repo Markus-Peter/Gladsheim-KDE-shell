@@ -14,6 +14,16 @@ installs a pinned commit of this repo.
 | `gladsheim-layout top` | top bar (launcher, workspaces, clock, tray) + floating dock – default |
 | `gladsheim-layout bottom` | classic KDE panel at the bottom |
 | `gladsheim-buttons right\|left` | window buttons right (Windows) or left (Mac) |
+| `gladsheim-caffeine on\|off\|toggle\|status` | keep the screen on (no dimming, lock or sleep) |
+| `gladsheim-remind 25 "text"` | notification in 25 minutes (`list`, `cancel <id\|all>`) |
+
+## Gladsheim Center
+
+The clock in the middle of the top bar is the **Gladsheim Center** widget.
+Hover it and a wide card drops down: calendar, quick toggles (caffeine, do
+not disturb, top/bottom layout, buttons left/right), a theme rotator
+(◀ name ▶, dark/light), a small reminder, media controls and CPU / memory /
+temperature. Details: [docs/center-widget.md](docs/center-widget.md).
 
 At the first Plasma login each user gets the default theme, the `top` layout
 and 4 workspaces (`gladsheim-first-look`, once; log in
@@ -27,12 +37,15 @@ and 4 workspaces (`gladsheim-first-look`, once; log in
 | `libexec/` | `/usr/libexec` |
 | `share/layouts/*.js` | `/usr/share/gladsheim/layouts` (Plasma desktop scripts) |
 | `share/autostart/` | `/etc/xdg/autostart` |
+| `plasmoid/<id>/` | `/usr/share/plasma/plasmoids/<id>` (Plasma widgets) |
 
 `./install.sh <root>` installs everything. The themes are expected in
 `/usr/share/gladsheim/themes` (the themes repo's `dist/`).
 
+To try changes on a running Gladsheim without building an image:
+`./dev-install.sh` (into your home folder; `--remove` undoes it).
+
 ## Planned
 
-Panel widgets (caffeine, reminder, theme picker – a pop-out panel towards the
-middle of the screen), a switch in the panel for layout and buttons, rounded
-window corners, Gladsheim icons.
+Rounded window corners and a gradient border, Gladsheim icons; more for the
+Center card (see docs/center-widget.md).

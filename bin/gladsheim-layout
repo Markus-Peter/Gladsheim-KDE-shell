@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # gladsheim-layout – switch the Plasma panel layout.
 #
-#   gladsheim-layout top      bar at the top (workspaces, clock, tray) + floating dock (default)
+#   gladsheim-layout top      bar at the top (workspaces, Gladsheim Center clock, tray) + floating dock (default)
 #   gladsheim-layout bottom   classic KDE: one panel at the bottom
 #   gladsheim-layout status   which one is set
 #
@@ -9,6 +9,11 @@
 # first to ~/.local/state/gladsheim/panels-<date>.appletsrc.
 set -euo pipefail
 
+# Layout files: ~/.local/share/gladsheim/layouts wins if it exists (testing a
+# changed layout with dev-install.sh), else the image's copy.
+if [[ -z ${GLADSHEIM_LAYOUTS:-} && -d ${XDG_DATA_HOME:-$HOME/.local/share}/gladsheim/layouts ]]; then
+    GLADSHEIM_LAYOUTS=${XDG_DATA_HOME:-$HOME/.local/share}/gladsheim/layouts
+fi
 LAYOUTS=${GLADSHEIM_LAYOUTS:-/usr/share/gladsheim/layouts}
 CFG=${XDG_CONFIG_HOME:-$HOME/.config}
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/gladsheim

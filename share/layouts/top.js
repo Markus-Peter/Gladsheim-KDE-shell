@@ -3,6 +3,10 @@
 // windows. Run by gladsheim-layout through PlasmaShell.evaluateScript;
 // @LAUNCHERS@ is replaced with the dock's pinned apps.
 var launchers = @LAUNCHERS@;
+// The Gladsheim Center widget (clock + drop-down card) if it is installed,
+// otherwise Plasma's own clock
+var clock = typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("org.gladsheim.center") >= 0
+    ? "org.gladsheim.center" : "org.kde.plasma.digitalclock";
 
 panels().forEach(function (p) { p.remove(); });
 
@@ -15,7 +19,7 @@ var pager = bar.addWidget("org.kde.plasma.pager");
 pager.currentConfigGroup = ["General"];
 pager.writeConfig("displayedText", "Number");
 bar.addWidget("org.kde.plasma.panelspacer");
-bar.addWidget("org.kde.plasma.digitalclock");
+bar.addWidget(clock);
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
 

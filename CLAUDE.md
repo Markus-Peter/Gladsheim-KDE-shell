@@ -9,6 +9,12 @@ from `Markus-Peter/themes` (`dist/`), installed to `/usr/share/gladsheim/themes`
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through
   `org.kde.PlasmaShell.evaluateScript`; `@LAUNCHERS@` is filled in by
   `gladsheim-layout`.
+- Widgets live in `plasmoid/<id>/` (Plasma 6 QML). The top-bar clock is
+  **Gladsheim Center** – read `docs/center-widget.md` first (decisions, APIs
+  used, status, how to test). Keep it up to date when you change the widget.
+- Try changes without an image build: `./dev-install.sh` in the VM (home
+  folder only, `--remove` undoes it); pin the commit in the Gladsheim repo
+  only once Markus is happy.
 - Test on a real Plasma session (VM): `gladsheim-layout top`, `gladsheim-theme set
   <theme>`, and the first-login run (`rm ~/.local/state/gladsheim/first-look.done`, log in again).
 - Working rules: explain before pushing, push only after Markus's OK; the look

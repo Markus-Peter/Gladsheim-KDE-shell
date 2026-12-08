@@ -1,0 +1,89 @@
+# Gladsheim Center – the clock widget with the drop-down card
+
+Status, decisions and open points, so any session can pick this up.
+Plugin id `org.gladsheim.center`, code in `plasmoid/org.gladsheim.center/`.
+
+## What Markus asked for (2026-12-08)
+
+A Caelestia-style middle section in the top bar: the clock, and a wide card
+that drops down towards the middle of the screen with:
+
+| Block | Decision |
+|---|---|
+| Bar | clock and date in a pill (bigger middle section) |
+| Open | **on hover** (Caelestia-like); a click also works |
+| Calendar | today + month view (Plasma's own MonthView) |
+| Quick toggles | caffeine, do not disturb, top/bottom layout, buttons left/right |
+| Theme | **a text field with the theme's name and an arrow left and right** that walks through all themes in a circle (his wish – instead of colour dots); plus Dark / Light |
+| Reminder | **small** to begin with: "in N min: text" → notification. No dates, not kept over a reboot (could come later) |
+| Media | player controls (any MPRIS player) – "go for it" |
+| System meters | CPU, memory, temperature – "go for it" |
+
+Buttons call the existing commands, so all of it also works in a terminal.
+
+## How it is built
+
+| File | What |
+|---|---|
+| `main.qml` | time (shared), hover open/close logic, `exec`, `q()` (shell quoting) |
+| `Clock.qml` | the pill in the bar |
+| `Card.qml` | the card: 3 columns – time+calendar · toggles+theme+reminder · media+meters |
+| `Tile.qml`, `ToggleButton.qml` | look of the blocks and toggle buttons |
+| `Block.qml` | Loader for blocks with extra Plasma modules – a missing module shows "… not available" instead of breaking the widget |
+| `Exec.qml` | runs commands via Plasma5Support's `executable` engine; puts `~/.local/bin` first in PATH (dev installs) |
+| `TogglesBlock.qml`, `DndToggle.qml` | toggles; DND uses `org.kde.notificationmanager` Settings like the tray does |
+| `ThemeBlock.qml` | rotator; parses `gladsheim-theme list` / `status`; applies 0.7 s after the last click |
+| `ReminderBlock.qml` | uses `gladsheim-remind` |
+| `CalendarBlock.qml`, `MediaBlock.qml`, `MetersBlock.qml` | loaded through `Block.qml` |
+
+Hover logic: entering the pill opens after 180 ms; leaving pill AND card
+closes after 450 ms; never while the reminder text field has focus. A click
+within 0.8 s of a hover-open does not close it again.
+
+Commands added for it: `gladsheim-caffeine` (user service holding
+`kde-inhibit --power --screenSaver`, fallback `systemd-inhibit`) and
+`gladsheim-remind` (one `systemd-run --user --on-active` timer per reminder,
+notification over D-Bus with `busctl`, critical urgency so it stays).
+
+Both layouts (`top.js`, `bottom.js`) put the widget where the clock was – if it
+is installed (`knownWidgetTypes`), else Plasma's clock.
+
+## Plasma APIs used (check these first when something breaks)
+
+No QML tooling in the build sandbox, so these were written from Plasma 6's own
+applets and **not yet run**:
+
+- `org.kde.plasma.plasma5support` DataSource `executable` – commands
+- `org.kde.notificationmanager` `Settings` (`live`, `notificationsInhibitedUntil`, `revokeApplicationInhibitions()`, `save()`) – DND
+- `org.kde.plasma.private.mpris` `Mpris2Model.currentPlayer` (`track`, `artist`, `artUrl`, `playbackStatus`, `canGoNext` …, `PlayPause()`) – private API, may change between Plasma versions
+- `org.kde.ksysguard.sensors` `Sensor` with ids `cpu/all/usage`, `memory/physical/usedPercent`, `cpu/all/averageTemperature`
+- `org.kde.plasma.workspace.calendar` `MonthView` + `EventPluginsManager`
+- Desktop scripting `knownWidgetTypes` in the layouts
+- Breeze icon names `caffeine-cup-full/-empty` (fallback `video-display`)
+
+Errors: `journalctl --user -b | grep -iE 'gladsheim|qml'`.
+
+## Testing without an image build
+
+In the VM (Gladsheim installed, logged in to Plasma):
+
+```bash
+git clone https://github.com/Markus-Peter/Gladsheim-KDE-shell ~/gladsheim-kde-shell   # first time
+cd ~/gladsheim-kde-shell && git pull && ./dev-install.sh
+```
+
+`dev-install.sh` copies widget, commands and layouts into the home folder and
+reloads the layout. `./dev-install.sh --remove` takes it out again – do that
+once the image contains the same version. Then pin the commit in
+`Gladsheim/build_files/versions.env` (`KDE_SHELL_COMMIT`) and build once.
+
+## Status
+
+- 2026-12-08: first version written, not yet tested in Plasma. Next: Markus
+  tries it in the VM with `dev-install.sh`, then fix what the journal shows.
+
+## Ideas for later
+
+Reminders with date/time kept over reboots; holidays in the calendar
+(EventPluginsManager plugin); weather; network/battery meters; a colour swatch
+next to the theme name; config dialog (24 h clock, week numbers).

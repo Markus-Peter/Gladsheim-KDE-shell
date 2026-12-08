@@ -2,6 +2,10 @@
 // launcher, workspaces, task bar, tray and clock. Run by gladsheim-layout;
 // @LAUNCHERS@ is replaced with the task bar's pinned apps.
 var launchers = @LAUNCHERS@;
+// The Gladsheim Center widget (clock + drop-down card) if it is installed,
+// otherwise Plasma's own clock
+var clock = typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("org.gladsheim.center") >= 0
+    ? "org.gladsheim.center" : "org.kde.plasma.digitalclock";
 
 panels().forEach(function (p) { p.remove(); });
 
@@ -18,5 +22,5 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
 panel.addWidget("org.kde.plasma.marginsseparator");
 panel.addWidget("org.kde.plasma.systemtray");
-panel.addWidget("org.kde.plasma.digitalclock");
+panel.addWidget(clock);
 panel.addWidget("org.kde.plasma.showdesktop");
