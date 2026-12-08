@@ -1,0 +1,108 @@
+#!/usr/bin/bash
+# gladsheim-theme – apply a Gladsheim colour theme (from the themes repo) to
+# KDE Plasma, Qt/KDE apps, GTK3 + GTK4/libadwaita apps (Nautilus …), Flatpaks
+# and Konsole.
+#
+#   gladsheim-theme list                    all themes (default first)
+#   gladsheim-theme set <theme> [dark|light]  e.g. set bloodmoon, set glacier light
+#   gladsheim-theme status                  what is applied now
+#
+# Writes only into your home folder. Your own lines in gtk.css are kept: the
+# theme lives in a marked block at its end.
+set -euo pipefail
+
+THEMES=${GLADSHEIM_THEMES:-/usr/share/gladsheim/themes}
+CFG=${XDG_CONFIG_HOME:-$HOME/.config}
+DATA=${XDG_DATA_HOME:-$HOME/.local/share}
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/gladsheim
+INDEX=${THEMES}/index.tsv
+
+die() { echo "gladsheim-theme: $*" >&2; exit 1; }
+[[ -f ${INDEX} ]] || die "no themes installed (${INDEX} missing)"
+
+default_slug() { sed -n '2p' "${INDEX}" | cut -f1; }
+
+# The colours go into a marked block at the END of gtk.css: CSS @import lines
+# must stay at the top, and later definitions win over imported ones (KDE's
+# own colors.css import included).
+BEGIN_MARK='/* >>> Gladsheim theme – managed by gladsheim-theme, do not edit this block */'
+END_MARK='/* <<< Gladsheim theme */'
+gtk_import() { # <gtk dir> <css file>
+    local dir=$1 css=$2 tmp
+    mkdir -p "${dir}"
+    touch "${dir}/gtk.css"
+    tmp=$(mktemp)
+    awk -v b="${BEGIN_MARK}" -v e="${END_MARK}" '
+        $0 == b { skip = 1; next }
+        $0 == e { skip = 0; next }
+        !skip' "${dir}/gtk.css" > "${tmp}"
+    { cat "${tmp}"; echo "${BEGIN_MARK}"; cat "${css}"; echo "${END_MARK}"; } > "${dir}/gtk.css"
+    rm -f "${tmp}"
+}
+
+apply() {
+    local slug=$1 mode=$2 env=${THEMES}/env/${slug}-${mode}.env
+    [[ -f ${env} ]] || die "no theme '${slug}' (${mode}) – see: gladsheim-theme list"
+    # shellcheck source=/dev/null
+    source "${env}"
+
+    # KDE / Qt
+    if command -v plasma-apply-colorscheme >/dev/null; then
+        plasma-apply-colorscheme "${ID}" || echo "note: plasma-apply-colorscheme failed (not in a Plasma session?)"
+    fi
+
+    # GTK – after KDE, whose own GTK colour sync runs on a scheme change
+    sleep 1
+    gtk_import "${CFG}/gtk-4.0" "${THEMES}/gtk/${slug}-${mode}/gtk-4.0.css"
+    gtk_import "${CFG}/gtk-3.0" "${THEMES}/gtk/${slug}-${mode}/gtk-3.0.css"
+    if command -v gsettings >/dev/null; then
+        if [[ ${mode} == dark ]]; then
+            gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
+        else
+            gsettings set org.gnome.desktop.interface color-scheme default 2>/dev/null || true
+        fi
+    fi
+    # Flatpak apps are sandboxed: let them read the GTK files
+    if command -v flatpak >/dev/null; then
+        flatpak override --user --filesystem=xdg-config/gtk-4.0:ro --filesystem=xdg-config/gtk-3.0:ro 2>/dev/null || true
+    fi
+
+    # Konsole: a Gladsheim profile with this theme's colours, as default
+    mkdir -p "${DATA}/konsole"
+    cat > "${DATA}/konsole/Gladsheim.profile" <<EOF
+[Appearance]
+ColorScheme=${ID}
+
+[General]
+Name=Gladsheim
+Parent=FALLBACK/
+EOF
+    if command -v kwriteconfig6 >/dev/null; then
+        kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile Gladsheim.profile
+    fi
+
+    mkdir -p "${STATE}"
+    printf '%s %s\n' "${slug}" "${mode}" > "${STATE}/theme"
+    echo "Applied ${NAME}. Apps that are already open pick it up after a restart."
+}
+
+case ${1:-} in
+    list)
+        tail -n +2 "${INDEX}" | while IFS=$'\t' read -r slug mode _ name; do
+            printf '%-10s %-5s  %s\n' "${slug}" "${mode}" "${name}"
+        done
+        ;;
+    set)
+        slug=${2:-$(default_slug)}
+        mode=${3:-dark}
+        [[ ${mode} == dark || ${mode} == light ]] || die "mode must be dark or light"
+        apply "${slug}" "${mode}"
+        ;;
+    status)
+        cat "${STATE}/theme" 2>/dev/null || echo "none applied yet (default: $(default_slug) dark)"
+        ;;
+    *)
+        sed -n '2,10p' "$0"
+        exit 1
+        ;;
+esac
