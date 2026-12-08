@@ -16,6 +16,7 @@ installs a pinned commit of this repo.
 | `gladsheim-buttons right\|left` | window buttons right (Windows) or left (Mac) |
 | `gladsheim-caffeine on\|off\|toggle\|status` | keep the screen on (no dimming, lock or sleep) |
 | `gladsheim-tiling on\|off\|toggle\|status` | automatic tiling (Kröhnkite) on or off, for all workspaces |
+| `gladsheim-dock size <px\|default>`, `gladsheim-dock behaviour always\|covered\|hidden` | dock size and when it hides (bottom panel in the "bottom" layout) |
 | `gladsheim-remind 25 "text"` | notification in 25 minutes (`list`, `cancel <id\|all>`) |
 
 ## Gladsheim Center
@@ -23,8 +24,8 @@ installs a pinned commit of this repo.
 The clock in the middle of the top bar is the **Gladsheim Center** widget.
 Hover it and a wide card drops down: calendar, quick toggles as round icons
 (caffeine, do not disturb, tiling, top/bottom layout, buttons left/right), a theme rotator
-(◀ name ▶, dark/light), a small reminder, media controls and CPU / memory /
-temperature. Details: [docs/center-widget.md](docs/center-widget.md).
+(◀ name ▶, dark/light), a small reminder, dock settings (size, always shown / hide when
+covered / always hidden) and CPU / memory / temperature. Details: [docs/center-widget.md](docs/center-widget.md).
 
 At the first Plasma login each user gets the default theme, the `top` layout
 and 4 workspaces (`gladsheim-first-look`, once; log in

@@ -16,7 +16,8 @@ that drops down towards the middle of the screen with:
 | Quick toggles | caffeine, do not disturb, **tiling**, top/bottom layout, buttons left/right – since 2026-12-08 evening **one row of round icon buttons** like COSMIC's applets, with Gladsheim's own icons (empty cup when caffeine is off, full cup with steam when on); name + state in a line below on hover |
 | Theme | **a text field with the theme's name and an arrow left and right** that walks through all themes in a circle (his wish – instead of colour dots); plus Dark / Light |
 | Reminder | **small** to begin with: "in N min: text" → notification. No dates, not kept over a reboot (could come later) |
-| Media | player controls (any MPRIS player) – "go for it" |
+| Media | player controls (any MPRIS player) – built (`MediaBlock.qml`), but **taken out of the card for now** (2026-12-08 evening): the dock settings took its place; "we will get back to the player later" |
+| Dock | size (slider, default = as high as the top bar) and behaviour: always shown / hide when covered (default) / always hidden – shows again at the bottom edge ("pressed"; for now Plasma's edge reveal). Each layout keeps its own setting (`gladsheim-dock`, state in `~/.local/state/gladsheim/dock-<layout>`), the layouts read it (`@DOCK_HEIGHT@`, `@DOCK_HIDING@`) |
 | System meters | CPU, memory, temperature – "go for it" |
 
 Buttons call the existing commands, so all of it also works in a terminal.
@@ -35,7 +36,8 @@ Buttons call the existing commands, so all of it also works in a terminal.
 | `TogglesBlock.qml`, `DndToggle.qml` | toggles; DND uses `org.kde.notificationmanager` Settings like the tray does |
 | `ThemeBlock.qml` | rotator; parses `gladsheim-theme list` / `status`; applies 0.7 s after the last click |
 | `ReminderBlock.qml` | uses `gladsheim-remind` |
-| `CalendarBlock.qml`, `MediaBlock.qml`, `MetersBlock.qml` | loaded through `Block.qml` |
+| `DockBlock.qml` | dock size + behaviour, through `gladsheim-dock` |
+| `CalendarBlock.qml`, `MediaBlock.qml`, `MetersBlock.qml` | loaded through `Block.qml` (Media currently not in the card) |
 
 Hover logic: entering the pill opens after 180 ms; leaving pill AND card
 closes after 450 ms; never while the reminder text field has focus. A click
@@ -104,6 +106,13 @@ once the image contains the same version. Then pin the commit in
   15 min – light, read-only. B was the suggestion for the mini edition.
 - Dock not appearing over a maximized window in the VM: wait for the test on
   the TUXEDO (VM pointer may not hit the edge) before changing `dodgewindows`.
+- 2026-12-08, after build 48150552477 (Markus): light and dark "the wrong
+  way" in the shell – with a light theme, panels/dock/card stayed dark. Cause
+  (most likely): the Plasma style was a fixed dark one from Fedora's look, not
+  Breeze ("default"), which follows the colour scheme. `gladsheim-theme` now
+  switches the Plasma style to "default" when it isn't. To confirm in the VM.
+- Same test: dock too big (was 3.2 grid units) → default now as high as the
+  top bar (1.8); dock settings in the card instead of the media player.
 
 ## Ideas for later
 

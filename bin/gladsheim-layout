@@ -54,9 +54,25 @@ launchers() {
     printf '%s]' "${json}"
 }
 
-run_script() { # <file>
+# Saved dock size/behaviour for a layout (gladsheim-dock), with defaults if
+# that command is missing
+dock_js() { # <height|hiding> <layout>
+    local dock
+    dock=$(command -v gladsheim-dock || true)
+    if [[ -n ${dock} ]] && "${dock}" "js-$1" "$2" 2>/dev/null; then return; fi
+    case $1-$2 in
+        height-top) echo "Math.round(gridUnit * 1.8)" ;;
+        height-*)   echo "Math.round(gridUnit * 2.6)" ;;
+        hiding-top) echo dodgewindows ;;
+        hiding-*)   echo none ;;
+    esac
+}
+
+run_script() { # <file> <layout>
     local js
-    js=$(sed "s|@LAUNCHERS@|$(launchers)|" "$1")
+    js=$(sed -e "s|@LAUNCHERS@|$(launchers)|" \
+             -e "s|@DOCK_HEIGHT@|$(dock_js height "$2")|" \
+             -e "s|@DOCK_HIDING@|$(dock_js hiding "$2")|" "$1")
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
     # Panels removed and re-created in one go can leave a black area where an
     # old panel was (seen in the VM, 2026-12-08). A shell restart redraws
@@ -81,7 +97,7 @@ case ${1:-} in
         # the switch back to "top" failed because "bottom" was never saved).
         echo "$1" > "${STATE}/layout"
         echo "Layout: $1"
-        run_script "${LAYOUTS}/$1.js"
+        run_script "${LAYOUTS}/$1.js" "$1"
         ;;
     status)
         cat "${STATE}/layout" 2>/dev/null || echo "not set by gladsheim-layout yet"

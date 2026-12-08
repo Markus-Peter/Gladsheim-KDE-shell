@@ -50,6 +50,14 @@ apply() {
     if command -v plasma-apply-colorscheme >/dev/null; then
         plasma-apply-colorscheme "${ID}" || echo "note: plasma-apply-colorscheme failed (not in a Plasma session?)"
     fi
+    # Panels, dock and widget pop-ups: Plasma style "Breeze" (id "default") is
+    # the one that takes its colours from the colour scheme. Fedora's own look
+    # can leave a fixed dark style there, so a light theme got dark panels
+    # (VM, 2026-12-08).
+    if command -v plasma-apply-desktoptheme >/dev/null \
+       && [[ $(kreadconfig6 --file plasmarc --group Theme --key name --default default 2>/dev/null) != default ]]; then
+        plasma-apply-desktoptheme default || echo "note: could not set the Plasma style to Breeze"
+    fi
 
     # GTK – after KDE, whose own GTK colour sync runs on a scheme change
     sleep 1

@@ -1,0 +1,107 @@
+#!/usr/bin/bash
+# gladsheim-dock – size and behaviour of the dock (layout "top") or of the
+# panel at the bottom (layout "bottom"). Each layout keeps its own setting;
+# gladsheim-layout uses it when it builds the panels.
+#
+#   gladsheim-dock size <pixels|default>   e.g. size 40; default = as high as the top bar
+#   gladsheim-dock behaviour always        always shown; maximized windows end above it
+#   gladsheim-dock behaviour covered       hides when a window covers it, comes back
+#                                          at the bottom screen edge (default)
+#   gladsheim-dock behaviour hidden        always hidden, comes back at the bottom edge
+#   gladsheim-dock status                  prints: <layout> <size> <behaviour>
+#
+# Used by the Dock block in the Gladsheim Center card.
+set -euo pipefail
+
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/gladsheim
+
+die() { echo "gladsheim-dock: $*" >&2; exit 1; }
+
+layout() {
+    local l
+    l=$(cat "${STATE}/layout" 2>/dev/null || true)
+    [[ ${l} == bottom ]] && echo bottom || echo top
+}
+file() { echo "${STATE}/dock-$(layout)"; }
+
+get() { # <key> <default>
+    local v
+    v=$(sed -n "s/^$1=//p" "$(file)" 2>/dev/null | tail -n1)
+    echo "${v:-$2}"
+}
+put() { # <key> <value>
+    mkdir -p "${STATE}"
+    local f tmp
+    f=$(file); tmp=$(mktemp)
+    { grep -v "^$1=" "${f}" 2>/dev/null || true; echo "$1=$2"; } > "${tmp}"
+    mv "${tmp}" "${f}"
+}
+
+# Plasma's names for the behaviours
+hiding() {
+    case $1 in
+        always)  echo none ;;
+        covered) echo dodgewindows ;;
+        hidden)  echo autohide ;;
+        *)       die "behaviour must be always, covered or hidden" ;;
+    esac
+}
+
+# Change the running panel right away (no Plasma restart needed)
+apply() {
+    busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
+    local size behaviour height js
+    size=$(get size default)
+    behaviour=$(get behaviour "$( [[ $(layout) == top ]] && echo covered || echo always )")
+    if [[ ${size} == default ]]; then
+        [[ $(layout) == top ]] && height="Math.round(gridUnit * 1.8)" || height="Math.round(gridUnit * 2.6)"
+    else
+        height=${size}
+    fi
+    js="var height = ${height}, hiding = \"$(hiding "${behaviour}")\";
+panels().forEach(function (p) {
+    if (p.location != \"bottom\") return;
+    if (p.widgets(\"org.kde.plasma.icontasks\").length == 0) return;
+    p.height = height;
+    p.hiding = hiding;
+});"
+    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
+}
+
+case ${1:-} in
+    size)
+        v=${2:?usage: gladsheim-dock size <pixels|default>}
+        if [[ ${v} != default ]]; then
+            [[ ${v} =~ ^[0-9]+$ ]] && (( v >= 20 && v <= 128 )) || die "size must be 20–128 pixels or default"
+        fi
+        put size "${v}"
+        apply
+        echo "$(layout): size ${v}"
+        ;;
+    behaviour|behavior)
+        v=${2:?usage: gladsheim-dock behaviour always|covered|hidden}
+        hiding "${v}" >/dev/null
+        put behaviour "${v}"
+        apply
+        echo "$(layout): ${v}"
+        ;;
+    status)
+        echo "$(layout) $(get size default) $(get behaviour "$( [[ $(layout) == top ]] && echo covered || echo always )")"
+        ;;
+    js-height) # internal, for gladsheim-layout: the height as JS for <layout>
+        l=${2:?}; f=${STATE}/dock-${l}
+        v=$(sed -n 's/^size=//p' "${f}" 2>/dev/null | tail -n1)
+        if [[ ${v} =~ ^[0-9]+$ ]]; then echo "${v}"
+        elif [[ ${l} == top ]]; then echo "Math.round(gridUnit * 1.8)"
+        else echo "Math.round(gridUnit * 2.6)"; fi
+        ;;
+    js-hiding) # internal, for gladsheim-layout: Plasma's hiding mode for <layout>
+        l=${2:?}; f=${STATE}/dock-${l}
+        v=$(sed -n 's/^behaviour=//p' "${f}" 2>/dev/null | tail -n1)
+        [[ -n ${v} ]] || { [[ ${l} == top ]] && v=covered || v=always; }
+        hiding "${v}"
+        ;;
+    *)
+        sed -n '2,15p' "$0"; exit 1
+        ;;
+esac

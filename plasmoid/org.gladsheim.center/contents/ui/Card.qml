@@ -1,7 +1,7 @@
 // The dropped-down card: three columns.
 //   left:   time, date, calendar
 //   middle: quick toggles, theme, reminder
-//   right:  media player, system meters
+//   right:  dock settings, system meters
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
@@ -86,17 +86,18 @@ Item {
             }
         }
 
-        // --- Right: media + meters ------------------------------------------
+        // --- Right: dock settings + meters ------------------------------------------
         ColumnLayout {
             Layout.preferredWidth: card.gu * 16
             Layout.fillHeight: true
             spacing: card.gap
 
+            // Media controls (MediaBlock.qml) wait here for later – Markus,
+            // 2026-12-08: dock settings first.
             Tile {
-                title: "Media"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Block { app: card.app; card: card; file: "MediaBlock.qml"; what: "Media controls" }
+                DockBlock { app: card.app; card: card; Layout.fillWidth: true; Layout.fillHeight: true }
             }
             Tile {
                 title: "System"
