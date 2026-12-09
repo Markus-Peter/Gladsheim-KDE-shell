@@ -26,12 +26,15 @@ launchers() {
                 "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/exports/share/applications"
                 /var/lib/flatpak/exports/share/applications
                 /usr/local/share/applications /usr/share/applications)
-    # Each group: file names or patterns, first match wins
+    # Each group: file names or patterns, first match wins. Claude Desktop is
+    # not in the image (licence): gladsheim-claude-desktop.desktop is the
+    # image's "click to install" entry, and after gladsheim-app installed it,
+    # the user's entry of the same name – so the dock icon works both ways.
     local groups=(
         "org.mozilla.firefox.desktop firefox.desktop"
         "org.kde.dolphin.desktop org.gnome.Nautilus.desktop"
         "org.kde.konsole.desktop"
-        "claude-desktop-unofficial.desktop claude-desktop*.desktop *claude*.desktop"
+        "gladsheim-claude-desktop.desktop claude-desktop-unofficial.desktop claude-desktop*.desktop *claude*.desktop"
         "md.obsidian.Obsidian.desktop"
         "tuxedo-control-center.desktop *tuxedo*control*center*.desktop tuxedocc*.desktop"
         "systemsettings.desktop org.kde.systemsettings.desktop"
