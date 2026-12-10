@@ -4,6 +4,11 @@ KDE Plasma look for Gladsheim (Fedora Atomic KDE, repo `Markus-Peter/Gladsheim`,
 which pins a commit of this repo). Colours are NOT defined here – they come
 from `Markus-Peter/themes` (`dist/`), installed to `/usr/share/gladsheim/themes`.
 
+- Apps that ignore KDE's colours get their own colour files from
+  `libexec/gladsheim-theme-apps` (called by `gladsheim-theme`): Firefox
+  (`userChrome.css`/`userContent.css` marked blocks per profile; the image
+  enables the pref via Firefox's policies.json) and VS Code (a generated local
+  "Gladsheim" theme `.vsix`). Colours only – never change app logos.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through

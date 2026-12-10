@@ -50,6 +50,11 @@ for f in "${SRC}"/bin/*; do
     install -m755 "${f}" "${BIN}/"
     echo "${BIN}/$(basename "${f}")" >> "${LIST}"
 done
+mkdir -p "${HOME}/.local/libexec"
+for f in "${SRC}"/libexec/*; do
+    install -m755 "${f}" "${HOME}/.local/libexec/"
+    echo "${HOME}/.local/libexec/$(basename "${f}")" >> "${LIST}"
+done
 for p in "${SRC}"/plasmoid/*/; do
     id=$(basename "${p}")
     rm -rf "${DATA}/plasma/plasmoids/${id}"

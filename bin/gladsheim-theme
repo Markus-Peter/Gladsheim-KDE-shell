@@ -1,11 +1,13 @@
 #!/usr/bin/bash
 # gladsheim-theme – apply a Gladsheim colour theme (from the themes repo) to
-# KDE Plasma, Qt/KDE apps, GTK3 + GTK4/libadwaita apps (Nautilus …), Flatpaks
-# and Konsole.
+# KDE Plasma, Qt/KDE apps, GTK3 + GTK4/libadwaita apps (Nautilus …), Flatpaks,
+# Konsole – and the apps that ignore all of that: Firefox and VS Code.
 #
 #   gladsheim-theme list                    all themes (default first)
 #   gladsheim-theme set <theme> [dark|light]  e.g. set bloodmoon, set glacier light
 #   gladsheim-theme status                  what is applied now
+#   gladsheim-theme apps                    re-colour Firefox / VS Code with the
+#                                           current theme (new profile, new install)
 #
 # Writes only into your home folder. Your own lines in gtk.css are kept: the
 # theme lives in a marked block at its end.
@@ -21,6 +23,24 @@ die() { echo "gladsheim-theme: $*" >&2; exit 1; }
 [[ -f ${INDEX} ]] || die "no themes installed (${INDEX} missing)"
 
 default_slug() { sed -n '2p' "${INDEX}" | cut -f1; }
+
+# Firefox + VS Code colours (libexec helper; ~/.local/libexec for dev installs)
+apps_helper() {
+    local h
+    for h in "$(dirname "$(readlink -f "$0")")/../libexec/gladsheim-theme-apps" \
+             "${HOME}/.local/libexec/gladsheim-theme-apps" /usr/libexec/gladsheim-theme-apps; do
+        [[ -x ${h} ]] && { echo "${h}"; return 0; }
+    done
+    return 1
+}
+apps() { # needs the theme's env values sourced
+    local h
+    h=$(apps_helper) || { echo "note: gladsheim-theme-apps not found"; return 0; }
+    export ID MODE ACCENT ACCENT2 ACCENT_FG BG CARD CARD2 DIM FG GREEN HEADER RED VIEW YELLOW
+    "${h}" firefox || echo "note: Firefox colours not written"
+    # VS Code's installer takes a few seconds – don't make the theme switch wait
+    ( "${h}" vscode >/dev/null 2>&1 & ) || true
+}
 
 # The colours go into a marked block at the END of gtk.css: CSS @import lines
 # must stay at the top, and later definitions win over imported ones (KDE's
@@ -91,6 +111,10 @@ EOF
 
     mkdir -p "${STATE}"
     printf '%s %s\n' "${slug}" "${mode}" > "${STATE}/theme"
+
+    # Firefox and VS Code don't follow the KDE colours: their own colour files
+    apps
+
     echo "Applied ${NAME}. Apps that are already open pick it up after a restart."
 }
 
@@ -109,8 +133,16 @@ case ${1:-} in
     status)
         cat "${STATE}/theme" 2>/dev/null || echo "none applied yet (default: $(default_slug) dark)"
         ;;
+    apps)
+        read -r slug mode < "${STATE}/theme" 2>/dev/null || { slug=$(default_slug); mode=dark; }
+        env=${THEMES}/env/${slug}-${mode}.env
+        [[ -f ${env} ]] || die "no theme '${slug}' (${mode})"
+        # shellcheck source=/dev/null
+        source "${env}"
+        apps
+        ;;
     *)
-        sed -n '2,10p' "$0"
+        sed -n '2,12p' "$0"
         exit 1
         ;;
 esac

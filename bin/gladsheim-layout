@@ -32,7 +32,7 @@ launchers() {
     # the user's entry of the same name – so the dock icon works both ways.
     local groups=(
         "org.mozilla.firefox.desktop firefox.desktop"
-        "org.kde.dolphin.desktop org.gnome.Nautilus.desktop"
+        "org.gnome.Nautilus.desktop org.kde.dolphin.desktop"
         "org.kde.konsole.desktop"
         "gladsheim-claude-desktop.desktop claude-desktop-unofficial.desktop claude-desktop*.desktop *claude*.desktop"
         "md.obsidian.Obsidian.desktop"
