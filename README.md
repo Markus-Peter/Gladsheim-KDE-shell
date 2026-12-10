@@ -51,3 +51,14 @@ To try changes on a running Gladsheim without building an image:
 
 Rounded window corners and a gradient border, Gladsheim icons; more for the
 Center card (see docs/center-widget.md).
+
+## Copied links → JDownloader
+
+KWin shows the clipboard to X11 apps (JDownloader runs under XWayland) only
+while they have focus, so JDownloader's own clipboard monitoring misses links
+copied elsewhere – on GNOME it doesn't. `gladsheim-clip-to-jdownloader` (a user
+service started with Plasma) listens to KDE's clipboard and hands every copied
+http(s) link to JDownloader's local Click'n'Load port 127.0.0.1:9666. Nothing
+happens while JDownloader isn't running. Log: `journalctl --user -u
+gladsheim-clip-to-jdownloader`.
+

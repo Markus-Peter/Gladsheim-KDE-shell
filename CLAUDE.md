@@ -9,6 +9,10 @@ from `Markus-Peter/themes` (`dist/`), installed to `/usr/share/gladsheim/themes`
   (`userChrome.css`/`userContent.css` marked blocks per profile; the image
   enables the pref via Firefox's policies.json) and VS Code (a generated local
   "Gladsheim" theme `.vsix`). Colours only – never change app logos.
+- `libexec/gladsheim-clip-to-jdownloader` (user service, always on, no toggle –
+  Markus 2026-12-11): copied links → JDownloader via Klipper's D-Bus signal and
+  Click'n'Load (127.0.0.1:9666), because KWin hides the clipboard from
+  background X11 apps.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through

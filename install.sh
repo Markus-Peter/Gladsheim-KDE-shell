@@ -14,6 +14,10 @@ install -Dm644 -t "${ROOT}/etc/xdg/autostart" "${SRC}"/share/autostart/*.desktop
 install -Dm644 -t "${ROOT}/usr/lib/systemd/user" "${SRC}"/share/systemd-user/*
 install -d "${ROOT}/usr/lib/systemd/user/default.target.wants"
 ln -sf ../gladsheim-theme-apps.path "${ROOT}/usr/lib/systemd/user/default.target.wants/gladsheim-theme-apps.path"
+# Copied links → JDownloader, started with every Plasma session
+install -d "${ROOT}/usr/lib/systemd/user/plasma-workspace.target.wants"
+ln -sf ../gladsheim-clip-to-jdownloader.service \
+    "${ROOT}/usr/lib/systemd/user/plasma-workspace.target.wants/gladsheim-clip-to-jdownloader.service"
 # Plasma widgets (plasmoids)
 for p in "${SRC}"/plasmoid/*/; do
     id=$(basename "${p}")
